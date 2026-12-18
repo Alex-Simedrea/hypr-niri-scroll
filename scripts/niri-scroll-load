@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if hyprctl plugin list -j | python -c 'import json,sys; sys.exit(0 if any(p["name"]=="hypr-niri-scroll" for p in json.load(sys.stdin)) else 1)'; then
+  exit 0
+fi
+hyprctl plugin load "$(readlink -f "$HOME/.local/share/hypr-niri-scroll/current.so")"

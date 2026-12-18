@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+BUILD_DIR="$HOME/.local/share/hypr-niri-scroll/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$BUILD_DIR"
+g++ -shared -fPIC -O2 -std=c++23 $(pkg-config --cflags hyprland) \
+  "$HOME/.local/src/hypr-niri-scroll/main.cpp" \
+  -o "$BUILD_DIR/hypr-niri-scroll.so"
+OLD=$(readlink -f "$HOME/.local/share/hypr-niri-scroll/current.so" 2>/dev/null || true)
+ln -sfn "$BUILD_DIR/hypr-niri-scroll.so" "$HOME/.local/share/hypr-niri-scroll/current.so"
+[[ -n $OLD && -f $OLD ]] && hyprctl plugin unload "$OLD" >/dev/null 2>&1 || true
+hyprctl plugin load "$BUILD_DIR/hypr-niri-scroll.so"
